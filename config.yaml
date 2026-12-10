@@ -54,6 +54,9 @@ social_domains:
   - linktr.ee
   - tiktok.com
 
+shared_domains:
+  - zoca.com
+
 booking_platform_domains:
   - vagaro.com
   - square.site

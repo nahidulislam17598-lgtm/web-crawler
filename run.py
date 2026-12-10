@@ -2,8 +2,10 @@
 
 import argparse
 import sys
+from datetime import datetime
 from pathlib import Path
 
+from cleaner.chains import tag_chains
 from cleaner.clean import clean_businesses
 from cleaner.collapse import collapse_businesses
 from cleaner.icp import check_icp
@@ -22,6 +24,35 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _write_run_log(
+    output_dir: Path,
+    stats: dict[str, int],
+    multi_df,
+    suite_df,
+    name_col: str,
+) -> Path:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    log_path = output_dir / "run_log.txt"
+    lines = [
+        f"Run timestamp: {datetime.now().isoformat(timespec='seconds')}",
+        f"Raw rows: {stats['rows_in']}",
+        f"Businesses: {stats['businesses_in']}",
+        "",
+        f"Multi-location businesses ({len(multi_df)}):",
+    ]
+    for _, row in multi_df.iterrows():
+        lines.append(
+            f"  - {row[name_col]} | {row['location_evidence']} | exclude_reason={row['exclude_reason'] or 'none'}"
+        )
+    lines.append("")
+    lines.append(f"Salon-suite buildings ({len(suite_df)}):")
+    for _, row in suite_df.iterrows():
+        lines.append(f"  - {row[name_col]} | {row['location_evidence']}")
+
+    log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return log_path
+
+
 def main() -> int:
     args = parse_args()
     try:
@@ -32,6 +63,7 @@ def main() -> int:
         businesses_df, _contacts_df, stats = collapse_businesses(merged_df, config)
         cleaned_df = clean_businesses(businesses_df, config)
         icp_df = check_icp(cleaned_df, config)
+        tagged_df = tag_chains(icp_df, config)
     except ValidationError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -40,35 +72,27 @@ def main() -> int:
         return 1
 
     name_col = config["columns"]["required"]["name"]
+    suite_df = tagged_df[tagged_df["location_type"] == "suite"]
+    multi_df = tagged_df[tagged_df["location_type"] == "multi"]
+    remaining_single_df = tagged_df[
+        (tagged_df["exclude_reason"] == "") & (tagged_df["location_type"] == "single")
+    ]
 
-    print(f"Raw rows: {stats['rows_in']}")
-    print(f"Businesses: {stats['businesses_in']}")
-
-    print("website_kind counts:")
-    for kind, count in icp_df["website_kind"].value_counts().items():
-        print(f"  - {kind}: {count}")
-
-    excluded_df = icp_df[icp_df["exclude_reason"] != ""]
-    print("Exclusions by reason:")
-    if excluded_df.empty:
-        print("  - none: 0")
-    else:
-        for reason, group in excluded_df.groupby("exclude_reason", sort=True):
-            names = ", ".join(group[name_col].astype(str).tolist())
-            print(f"  - {reason}: {len(group)} ({names})")
-
-    size_counts = icp_df["size_source"].value_counts().to_dict()
-    print(
-        "Size source counts: "
-        f"trusted={size_counts.get('company_insights', 0)}, "
-        f"untrusted={size_counts.get('untrusted_company_insights', 0)}, "
-        f"no-size={size_counts.get('none', 0)}"
+    run_stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+    log_path = _write_run_log(
+        Path("data/output") / run_stamp, stats, multi_df, suite_df, name_col
     )
 
-    remaining_df = icp_df[icp_df["exclude_reason"] == ""]
-    possible_solo_count = int(remaining_df["possible_solo"].sum()) if not remaining_df.empty else 0
-    print(f"Remaining businesses: {len(remaining_df)}")
-    print(f"possible_solo (remaining): {possible_solo_count}")
+    print(f"Suites ({len(suite_df)}):")
+    for _, row in suite_df.iterrows():
+        print(f"  - {row[name_col]}")
+
+    print(f"Multi ({len(multi_df)}):")
+    for _, row in multi_df.iterrows():
+        print(f"  - {row[name_col]}: {row['location_evidence']}")
+
+    print(f"Single-location remaining: {len(remaining_single_df)}")
+    print(f"Run log written to: {log_path}")
     return 0
 
 
