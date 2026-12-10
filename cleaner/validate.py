@@ -14,7 +14,7 @@ REQUIRED_CONFIG_KEYS = (
     "booking_platform_domains",
     "name_stopwords",
     "exclude_domains",
-    "exclude_subtypes",
+    "exclude_types",
     "icp_keywords",
     "icp",
     "platform_names",

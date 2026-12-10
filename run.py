@@ -4,7 +4,9 @@ import argparse
 import sys
 from pathlib import Path
 
+from cleaner.clean import clean_businesses
 from cleaner.collapse import collapse_businesses
+from cleaner.icp import check_icp
 from cleaner.load import load_and_merge
 from cleaner.validate import ValidationError, validate_inputs
 
@@ -27,7 +29,9 @@ def main() -> int:
             Path(args.input), Path(args.config)
         )
         merged_df = load_and_merge(file_frames, config)
-        businesses_df, contacts_df, stats = collapse_businesses(merged_df, config)
+        businesses_df, _contacts_df, stats = collapse_businesses(merged_df, config)
+        cleaned_df = clean_businesses(businesses_df, config)
+        icp_df = check_icp(cleaned_df, config)
     except ValidationError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -35,18 +39,36 @@ def main() -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    place_id_col = config["columns"]["required"]["place_id"]
-    multi_query_count = int(businesses_df["queries"].str.contains(" \\| ", regex=True).sum()) if not businesses_df.empty else 0
-    max_rows_per_business = int(businesses_df["contact_rows"].max()) if not businesses_df.empty else 0
-    places_with_contact = set(contacts_df["place_id"]) if not contacts_df.empty else set()
-    no_contact_count = int((~businesses_df[place_id_col].isin(places_with_contact)).sum()) if not businesses_df.empty else 0
+    name_col = config["columns"]["required"]["name"]
 
     print(f"Raw rows: {stats['rows_in']}")
     print(f"Businesses: {stats['businesses_in']}")
-    print(f"Contact rows: {len(contacts_df)}")
-    print(f"Businesses found in more than one query: {multi_query_count}")
-    print(f"Max rows per business: {max_rows_per_business}")
-    print(f"Businesses with no contact: {no_contact_count}")
+
+    print("website_kind counts:")
+    for kind, count in icp_df["website_kind"].value_counts().items():
+        print(f"  - {kind}: {count}")
+
+    excluded_df = icp_df[icp_df["exclude_reason"] != ""]
+    print("Exclusions by reason:")
+    if excluded_df.empty:
+        print("  - none: 0")
+    else:
+        for reason, group in excluded_df.groupby("exclude_reason", sort=True):
+            names = ", ".join(group[name_col].astype(str).tolist())
+            print(f"  - {reason}: {len(group)} ({names})")
+
+    size_counts = icp_df["size_source"].value_counts().to_dict()
+    print(
+        "Size source counts: "
+        f"trusted={size_counts.get('company_insights', 0)}, "
+        f"untrusted={size_counts.get('untrusted_company_insights', 0)}, "
+        f"no-size={size_counts.get('none', 0)}"
+    )
+
+    remaining_df = icp_df[icp_df["exclude_reason"] == ""]
+    possible_solo_count = int(remaining_df["possible_solo"].sum()) if not remaining_df.empty else 0
+    print(f"Remaining businesses: {len(remaining_df)}")
+    print(f"possible_solo (remaining): {possible_solo_count}")
     return 0
 
 

@@ -97,7 +97,7 @@ exclude_domains:
   - workoutanytime.com
   - lafitness.com
 
-exclude_subtypes:
+exclude_types:
   - Gym
   - Fitness center
   - Personal trainer
