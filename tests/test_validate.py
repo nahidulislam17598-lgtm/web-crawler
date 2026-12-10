@@ -46,6 +46,7 @@ def test_validate_inputs_on_fixtures(capsys):
     assert missing_optional == []
     out = capsys.readouterr().out
     assert "Files found: 2" in out
+    assert "Optional columns missing: none" in out
     assert "Total: 2 files, 18 rows" in out
 
 

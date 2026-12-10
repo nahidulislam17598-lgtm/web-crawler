@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from cleaner.collapse import collapse_businesses
 from cleaner.load import load_and_merge
 from cleaner.validate import ValidationError, validate_inputs
 
@@ -26,6 +27,7 @@ def main() -> int:
             Path(args.input), Path(args.config)
         )
         merged_df = load_and_merge(file_frames, config)
+        businesses_df, contacts_df, stats = collapse_businesses(merged_df, config)
     except ValidationError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -33,7 +35,18 @@ def main() -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    print(f"Merged rows: {len(merged_df)}, columns: {len(merged_df.columns)}")
+    place_id_col = config["columns"]["required"]["place_id"]
+    multi_query_count = int(businesses_df["queries"].str.contains(" \\| ", regex=True).sum()) if not businesses_df.empty else 0
+    max_rows_per_business = int(businesses_df["contact_rows"].max()) if not businesses_df.empty else 0
+    places_with_contact = set(contacts_df["place_id"]) if not contacts_df.empty else set()
+    no_contact_count = int((~businesses_df[place_id_col].isin(places_with_contact)).sum()) if not businesses_df.empty else 0
+
+    print(f"Raw rows: {stats['rows_in']}")
+    print(f"Businesses: {stats['businesses_in']}")
+    print(f"Contact rows: {len(contacts_df)}")
+    print(f"Businesses found in more than one query: {multi_query_count}")
+    print(f"Max rows per business: {max_rows_per_business}")
+    print(f"Businesses with no contact: {no_contact_count}")
     return 0
 
 

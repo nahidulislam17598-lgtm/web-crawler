@@ -170,5 +170,10 @@ def validate_inputs(
 
         file_frames.append((file_path, df))
 
+    sorted_missing = sorted(all_missing_optional)
+    if sorted_missing:
+        print(f"Optional columns missing: {', '.join(sorted_missing)}")
+    else:
+        print("Optional columns missing: none")
     print(f"Total: {len(files)} files, {total_rows} rows")
-    return config, file_frames, sorted(all_missing_optional)
+    return config, file_frames, sorted_missing
