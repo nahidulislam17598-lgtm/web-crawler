@@ -155,3 +155,28 @@ def test_zoca_subdomains_stay_single():
     assert tagged.loc[1, "location_type"] == "single"
     assert tagged.loc[0, "exclude_reason"] == ""
     assert tagged.loc[1, "exclude_reason"] == ""
+
+
+def test_step4_exclude_reason_not_overwritten_by_chains():
+    config = load_config(CONFIG_PATH)
+    df = pd.DataFrame(
+        [
+            {
+                "place_id": "P_HOTEL_CHAIN",
+                "name": "Palm Beach Tan Hotel",
+                "query": "tanning salon",
+                "type": "Tanning salon",
+                "subtypes": "Tanning salon, Hotel",
+                "phone": "4045550160",
+                "website": "https://www.marriott.com/spa",
+                "domain": "marriott.com",
+                "address": "1 Hotel Way",
+                "city": "Atlanta",
+                "state_code": "GA",
+                "business_status": "OPERATIONAL",
+            }
+        ]
+    )
+    tagged = _run_pipeline_to_chains(df, config)
+    assert tagged.loc[0, "location_type"] == "multi"
+    assert tagged.loc[0, "exclude_reason"] == "not_icp_hotel_or_gym"
