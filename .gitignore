@@ -1,0 +1,11 @@
+data/
+cache/
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.xlsx
+!tests/**/*.xlsx

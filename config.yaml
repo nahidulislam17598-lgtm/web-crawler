@@ -1,0 +1,325 @@
+# Salon Lead Cleaner configuration
+# Every list, signature, and threshold lives here.
+
+columns:
+  required:
+    place_id: place_id
+    name: name
+    query: query
+    type: type
+    subtypes: subtypes
+    phone: phone
+    website: website
+    domain: domain
+    address: address
+    city: city
+    state_code: state_code
+  optional:
+    postal_code: postal_code
+    business_status: business_status
+    reviews: reviews
+    rating: rating
+    booking_link: booking_appointment_link
+    order_links: order_links
+    reservation_links: reservation_links
+    chain_flag: chain_info.chain
+    ci_name: company_insights.name
+    ci_employees: company_insights.employees
+    email: email
+    email_status: email.emails_validator.status
+    full_name: full_name
+    title: title
+    contact_phone: contact_phones
+    contact_linkedin: contact_linkedin
+    company_linkedin: company_linkedin
+    company_instagram: company_instagram
+    company_facebook: company_facebook
+  builtwith_prefixes:
+    - website.builtwith.
+    - domain.builtwith.
+
+blank_values:
+  - ""
+  - "N/A"
+  - "null"
+  - "None"
+  - "nan"
+  - "Not Provided"
+
+operational_status: OPERATIONAL
+
+social_domains:
+  - facebook.com
+  - instagram.com
+  - linktr.ee
+  - tiktok.com
+
+booking_platform_domains:
+  - vagaro.com
+  - square.site
+  - squareup.com
+  - glossgenius.com
+  - styleseat.com
+  - booksy.com
+  - boulevard.io
+  - joinblvd.com
+  - mangomint.com
+  - phorest.com
+  - zenoti.com
+  - fresha.com
+  - schedulicity.com
+  - setmore.com
+  - galaxyaccess.us
+  - spatime.com
+  - zbook.us
+
+name_stopwords:
+  - llc
+  - inc
+  - the
+  - salon
+  - spa
+  - studio
+  - nails
+  - nail
+  - bar
+  - atlanta
+  - ga
+  - best
+
+exclude_domains:
+  - marriott.com
+  - hilton.com
+  - fourseasons.com
+  - hyatt.com
+  - ihg.com
+  - planetfitness.com
+  - workoutanytime.com
+  - lafitness.com
+
+exclude_subtypes:
+  - Gym
+  - Fitness center
+  - Personal trainer
+  - Hotel
+  - Resort hotel
+  - Beauty supply store
+  - Physical therapist
+  - Medical clinic
+
+icp_keywords:
+  - hair
+  - nail
+  - spa
+  - massage
+  - tanning
+  - wax
+  - sugaring
+  - lash
+  - eyelash
+  - brow
+  - eyebrow
+  - facial
+  - skin care
+  - esthetic
+  - beauty salon
+  - barber
+  - make-up
+  - makeup
+  - hairdresser
+  - beautician
+
+icp:
+  max_employees: 50
+  min_reviews_solo: 10
+
+platform_names:
+  - vagaro
+  - square
+  - glossgenius
+  - styleseat
+  - booksy
+  - boulevard
+  - mindbody
+  - fresha
+  - hostgator
+  - godaddy
+  - wix
+  - squarespace
+
+priority:
+  city: Atlanta
+  state_code: GA
+
+chain_brands:
+  - palm beach tan
+  - woodhouse
+  - massageluxe
+  - massage envy
+  - hand & stone
+  - european wax
+  - exhale
+  - the now massage
+  - drybar
+  - sweet peach
+  - glo tanning
+  - massage heights
+  - great clips
+  - supercuts
+  - sport clips
+  - ulta
+  - amazing lash
+  - waxing the city
+  - elements massage
+
+suite_brands:
+  - sola salon
+  - salon lofts
+  - phenix salon suites
+  - salon studios
+  - my salon suite
+
+builtwith_categories:
+  - Widgets
+  - Content Management System
+  - eCommerce
+  - JavaScript Libraries and Functions
+  - Frameworks
+  - Analytics and Tracking
+
+builtwith_payment_column: website.builtwith.Payment
+square_payments_counts_as_A: false
+
+signatures:
+  Vagaro:
+    group: A
+    matches:
+      - vagaro.com
+  Square:
+    group: A
+    matches:
+      - squareup.com
+      - square.site
+  Mindbody:
+    group: A
+    matches:
+      - mindbodyonline.com
+      - mindbody.io
+      - healcode.com
+      - Mindbody
+  Boulevard:
+    group: A
+    matches:
+      - joinblvd.com
+      - blvd.co
+      - boulevard.io
+      - Boulevard
+  Meevo:
+    group: A
+    matches:
+      - meevo.com
+      - meevo
+  GlossGenius:
+    group: competitor
+    matches:
+      - glossgenius.com
+      - GlossGenius
+  StyleSeat:
+    group: competitor
+    matches:
+      - styleseat.com
+      - StyleSeat
+  Other:
+    group: B
+    matches:
+      - fresha.com
+      - booksy.com
+      - schedulicity.com
+      - acuityscheduling.com
+      - setmore.com
+      - mangomint.com
+      - zenoti.com
+      - phorest.com
+      - booker.com
+      - salonrunner.com
+      - daysmart
+      - spatime.com
+      - zbook.us
+      - aurasalonware.com
+      - saloninteractive
+      - salonbiz
+      - rosysalon
+      - galaxyaccess.us
+      - Wix Bookings
+      - Squarespace Scheduling
+      - calendly.com
+
+crawl:
+  booking_words:
+    - book
+    - booking
+    - appointment
+    - schedule
+    - reserve
+    - services
+    - menu
+  timeout_seconds: 10
+  retries: 2
+  max_redirects: 5
+  max_parallel: 10
+  max_bytes: 2097152
+  max_internal_links: 2
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+free_email_domains:
+  - gmail.com
+  - yahoo.com
+  - hotmail.com
+  - outlook.com
+  - icloud.com
+  - aol.com
+  - bellsouth.net
+  - comcast.net
+  - att.net
+
+generic_email_prefixes:
+  - info
+  - hello
+  - contact
+  - book
+
+title_rank:
+  1:
+    - owner
+    - founder
+    - co-founder
+    - ceo
+    - president
+    - partner
+  2:
+    - director
+    - general manager
+    - vp
+    - head
+  3:
+    - manager
+    - salon manager
+    - spa manager
+
+spot_check:
+  seed: 42
+  per_group: 10
+
+sample_coverage:
+  min_cities: 3
+  expected_categories:
+    - hair
+    - nail
+    - massage
+    - tanning
+    - barber
+    - wax
+    - facial
+    - lash
+    - makeup
+    - spa
